@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sipariş Takip Canlıya Alma Simülatörü | Grup 11</title>
+  <style>
+
+    :root {
+      --bg-deep: #0d0718;
+      --bg-card: #1a0f2e;
+      --bg-soft: #261642;
+      --border: rgba(139, 92, 246, 0.28);
+      --border-strong: rgba(139, 92, 246, 0.65);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-soft: #c4b5fd;
+      --purple: #8b5cf6;
+      --pink: #ec4899;
+      --teal: #14b8a6;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(139, 92, 246, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(236, 72, 153, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(20, 184, 166, 0.08) 0%, transparent 55%);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .app-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand h1 span {
+      color: var(--teal);
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #0d0718;
+    }
+
+    .btn-teal:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-soft {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      border-color: var(--purple);
+    }
+
+    .btn-danger-outline {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      padding: 8px 14px;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger-outline:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .briefing-wrap {
+      max-width: 820px;
+      margin: 20px auto 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .mission-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(236, 72, 153, 0.15);
+      border: 1px solid rgba(236, 72, 153, 0.5);
+      color: #fbcfe8;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .briefing-wrap h2 {
+      font-size: clamp(1.7rem, 3.6vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .briefing-desc {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 680px;
+    }
+
+    .briefing-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      text-align: left;
+      margin-top: 6px;
+    }
+
+    .briefing-mini {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .briefing-mini .icon {
+      font-size: 22px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .briefing-mini strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .briefing-mini span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .progress-head strong {
+      color: var(--teal);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-deep);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple), var(--pink), var(--teal));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .step-dots {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .step-dot {
+      padding: 8px 4px;
+      border-radius: 10px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .step-dot.active {
+      border-color: var(--pink);
+      background: rgba(236, 72, 153, 0.2);
+      color: #fff;
+    }
+
+    .step-dot.answered {
+      border-color: rgba(20, 184, 166, 0.6);
+      color: var(--teal);
+    }
+
+    .stage-kicker {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pink);
+      margin-bottom: 4px;
+    }
+
+    .stage-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .scenario-box {
+      background: var(--bg-deep);
+      border-left: 4px solid var(--teal);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 14px 18px;
+      color: var(--text-main);
+      font-size: 0.96rem;
+      margin-bottom: 18px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-card {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-deep);
+      border: 2px solid var(--border);
+      color: var(--text-main);
+      text-align: left;
+    }
+
+    .option-card:hover {
+      border-color: var(--purple);
+      background: #160c29;
+    }
+
+    .option-card.selected {
+      border-color: var(--teal);
+      background: rgba(20, 184, 166, 0.12);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.14);
+    }
+
+    .option-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-soft);
+      color: var(--text-soft);
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-card.selected .option-letter {
+      background: var(--teal);
+      color: #0d0718;
+    }
+
+    .option-text strong {
+      display: block;
+      font-size: 0.96rem;
+      margin-bottom: 2px;
+    }
+
+    .option-text span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* İpucu Açılır Kutusu */
+    .hint-wrap {
+      margin-top: 16px;
+    }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px dashed rgba(139, 92, 246, 0.6);
+      font-size: 0.88rem;
+      color: #e9d5ff;
+    }
+
+    .stage-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================
+       6. EKRAN 3: SONUÇ & CANLI MOBİL ÖNİZLEME
+       ========================================= */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .status-card {
+      border-radius: var(--radius);
+      padding: 22px;
+      border: 2px solid;
+      margin-bottom: 18px;
+    }
+
+    .status-card.success {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: var(--green);
+    }
+
+    .status-card.risky {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: var(--red);
+    }
+
+    .status-card h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .status-card.success h2 { color: #86efac; }
+    .status-card.risky h2 { color: #fca5a5; }
+
+    .status-card p {
+      font-size: 0.94rem;
+      color: #f1f5f9;
+    }
+
+    .risk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .risk-item {
+      background: var(--bg-deep);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-left: 4px solid var(--red);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .risk-item strong {
+      display: block;
+      font-size: 0.92rem;
+      color: #fecaca;
+      margin-bottom: 4px;
+    }
+
+    .risk-item p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .ok-item {
+      background: var(--bg-deep);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-left: 4px solid var(--green);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+      color: #bbf7d0;
+    }
+
+    /* Gerçekçi Akıllı Telefon Maketi */
+    .phone-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .phone-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 999px;
+    }
+
+    .net-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .net-btn.active {
+      background: var(--purple);
+      color: #fff;
+    }
+
+    .net-btn.offline.active {
+      background: var(--amber);
+      color: #0d0718;
+    }
+
+    .phone-frame {
+      width: 320px;
+      max-width: 100%;
+      background: #090412;
+      border: 10px solid #2b1a4a;
+      border-radius: 40px;
+      padding: 12px;
+      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.65);
+    }
+
+    .phone-notch {
+      width: 104px;
+      height: 18px;
+      background: #2b1a4a;
+      border-radius: 0 0 14px 14px;
+      margin: -12px auto 10px;
+    }
+
+    .phone-screen {
+      background: #140b24;
+      border-radius: 26px;
+      overflow: hidden;
+      min-height: 490px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(139, 92, 246, 0.25);
+    }
+
+    .phone-urlbar {
+      padding: 8px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .phone-urlbar.secure {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border-bottom: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .phone-urlbar.insecure {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .lh-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #0d0718;
+      flex-shrink: 0;
+    }
+
+    .lh-pill.good { background: var(--green); }
+    .lh-pill.bad { background: var(--red); color: #fff; }
+
+    .phone-body {
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .phone-app-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .phone-app-head strong {
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .phone-warn-banner {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .phone-order-card {
+      background: #1f1238;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.82rem;
+    }
+
+    .phone-order-card.loading {
+      opacity: 0.6;
+      filter: blur(0.4px);
+    }
+
+    .phone-pwa-btn {
+      width: 100%;
+      padding: 9px;
+      border-radius: 10px;
+      background: rgba(20, 184, 166, 0.18);
+      border: 1px solid rgba(20, 184, 166, 0.5);
+      color: #99f6e4;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .phone-footer {
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-soft);
+      background: #0f081c;
+      border-top: 1px solid rgba(139, 92, 246, 0.2);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 99;
+      background: #1a0f2e;
+      color: #fff;
+      border: 1px solid var(--teal);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+      .phone-column {
+        position: static;
+      }
+      .briefing-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .panel {
+        padding: 18px;
+      }
+      .step-dots {
+        gap: 4px;
+      }
+      .step-dot {
+        font-size: 0.7rem;
+        padding: 6px 2px;
+      }
+      .risk-item {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- ÜST BAŞLIK -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">📦</div>
+        <div>
+          <h1>Sipariş Takip <span>Canlıya Alma Simülatörü</span></h1>
+          <p>Grup 11 • Dağıtım ve DevOps Görev Tabanlı Uygulama</p>
+        </div>
+      </div>
+      <div class="topbar-status" id="topStatus">🎯 Görev Brifingi</div>
+    </header>
+
+    <!-- ANA EKRAN ALANI -->
+    <main id="appRoot"></main>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+
+    const STAGES = [
+      {
+        id: 1,
+        short: 'Ortam/ENV',
+        title: 'Aşama 1: Ortam Ayrımı ve ENV',
+        scenario: 'Ödeme servisinin API anahtarı ile veritabanı şifresini projeye eklemen gerekiyor. Bunları nereye yazmalısın?',
+        hint: 'Gizli anahtarlar asla kaynak kodunun içine yazılıp GitHub gibi platformlara gönderilmemelidir.',
+        options: [
+          { id: 'A', label: 'Doğrudan app.js kaynak koduna yazıp GitHub\'a gönder', desc: 'Kod her yerde tek parça dursun.' },
+          { id: 'B', label: 'Ortam değişkenleri (.env) kullan ve .gitignore\'a ekle', desc: 'Şifreler kodun dışında güvenli şekilde saklansın.' },
+          { id: 'C', label: 'Sadece test veritabanını canlı ortama bağla', desc: 'Gerçek veriler yerine sahte veriler kalsın.' }
+        ],
+        correct: 'B',
+        riskExplanation: 'API anahtarlarını kaynak koda yazdığınız veya test veritabanını canlıya bağladığınız için gizli bilgiler GitHub\'da ifşa olur ve gerçek sipariş verileri yönetilemez. Canlıya alınması risklidir.'
+      },
+      {
+        id: 2,
+        short: 'Docker',
+        title: 'Aşama 2: Docker & Docker Compose',
+        scenario: 'Sipariş Takip uygulamasının arayüzü (frontend), API\'si ve veritabanı için konteyner imajı ve veri kalıcılığı stratejin nedir?',
+        hint: 'Hem küçük/güvenli bir imaj hem de konteyner silindiğinde kaybolmayan veritabanı verileri için doğru kombinasyonu seç.',
+        options: [
+          { id: 'A', label: 'Tek aşamalı büyük imaj kullan, veritabanını volume olmadan çalıştır', desc: 'Hızlıca kurulsun, veri alanı tanımlanmasın.' },
+          { id: 'B', label: 'Multi-Stage Build kullan, veritabanına Named Volume bağla ve izole bir Network kur', desc: 'Hafif imaj, kalıcı veri ve güvenli iç ağ iletişimi sağla.' },
+          { id: 'C', label: 'Tüm servisleri tek bir konteynerin içine kur', desc: 'Hepsi tek yerde çalışsın.' }
+        ],
+        correct: 'B',
+        riskExplanation: 'Volume olmadan veya tüm servisleri tek konteynere tıkıştırarak çalıştırırsanız konteyner yeniden başladığında sipariş verileri kaybolur ve imaj gereksiz büyür.'
+      },
+      {
+        id: 3,
+        short: 'CI/CD',
+        title: 'Aşama 3: GitHub Actions CI/CD',
+        scenario: 'Ekip arkadaşın main dalına yeni bir güncelleme (push) gönderdiğinde nasıl bir dağıtım süreci çalışmalı?',
+        hint: 'İnsan hatasını önlemek için kod canlıya çıkmadan önce otomatik derlenmeli ve testlerden geçmelidir.',
+        options: [
+          { id: 'A', label: 'Doğrudan FTP ile canlı sunucuya yükle', desc: 'Test beklemeden elle dosya aktar.' },
+          { id: 'B', label: 'GitHub Actions ile otomatik build + test çalıştır, sadece geçen kodu ve Secrets kullanarak dağıt', desc: 'Hatalı kod canlıya ulaşmadan yakalansın.' },
+          { id: 'C', label: 'Testleri atla, sadece YAML dosyasını depoya koy', desc: 'Süreç sadece kağıt üzerinde dursun.' }
+        ],
+        correct: 'B',
+        riskExplanation: 'Otomatik derleme ve test adımı olmadan doğrudan canlıya yükleme yapıldığında hatalı kod müşterilere yansır ve sistem çökebilir.'
+      },
+      {
+        id: 4,
+        short: 'Bulut/HTTPS',
+        title: 'Aşama 4: Bulut Yayınlama, Alan Adı & HTTPS',
+        scenario: 'Uygulamayı dünyaya açacaksın. Hangi yayınlama, DNS ve güvenlik yapılandırmasını seçersin?',
+        hint: 'Modern servisler ücretsiz Let\'s Encrypt SSL/TLS sertifikasını doğru A ve CNAME kayıtlarıyla otomatik kurar.',
+        options: [
+          { id: 'A', label: 'HTTP üzerinden sadece IP adresiyle yayınla', desc: 'Alan adı veya SSL sertifikası alma.' },
+          { id: 'B', label: 'Frontend\'i Vercel/Netlify, Backend\'i Render\'a bağla; A + CNAME DNS kayıtlarını tanımlayıp otomatik HTTPS/SSL aç', desc: 'Güvenli, profesyonel ve otomatik yenilenen sertifika.' },
+          { id: 'C', label: 'CNAME hedefine https:// ekleyerek sadece HTTP yönlendirmesini kapat', desc: 'Şifreli bağlantıyı devre dışı bırak.' }
+        ],
+        correct: 'B',
+        riskExplanation: 'HTTPS ve doğru DNS kayıtları olmadan tarayıcılar "Güvenli Değil" uyarısı verir, veriler şifrelenmez ve PWA özellikleri çalışmaz.'
+      },
+      {
+        id: 5,
+        short: 'Log/İzleme',
+        title: 'Aşama 5: Canlı Log & İzleme',
+        scenario: 'Canlı sistemde hataları hızlıca tespit etmek için günlük (log) ve izleme politikasını nasıl ayarlarsın?',
+        hint: 'Loglar sistemin kara kutusudur ama içine asla parola veya API anahtarı yazılmamalıdır.',
+        options: [
+          { id: 'A', label: 'Hata ayıklamak için kullanıcı şifreleri ve API anahtarlarını da loglara yazdır', desc: 'Her şey açık metin olarak kaydedilsin.' },
+          { id: 'B', label: 'Merkezi loglama kullan, hassas verileri maskele, CPU/RAM ve yanıt süresini izle', desc: 'Güvenli, hızlı ve proaktif takip.' },
+          { id: 'C', label: 'Log tutmayı tamamen kapat ki performans artsın', desc: 'Hata olduğunda kayıt tutulmasın.' }
+        ],
+        correct: 'B',
+        riskExplanation: 'Şifreleri loglara yazmak ağır bir güvenlik açığı oluşturur; logları tamamen kapatmak ise sistem çöktüğünde kök nedeni bulmayı imkânsız kılar.'
+      },
+      {
+        id: 6,
+        short: 'PWA',
+        title: 'Aşama 6: PWA & Service Worker',
+        scenario: 'Müşterilerin uygulamayı telefona kurabilmesi ve interneti kesildiğinde bile açabilmesi için ne yapmalısın?',
+        hint: 'Kurulabilir ve çevrimdışı çalışan bir PWA için Manifest dosyası, HTTPS ve kontrollü önbellek stratejisi gerekir.',
+        options: [
+          { id: 'A', label: 'Sadece normal web sayfası olarak bırak, HTTPS kullanma', desc: 'Kurulum veya çevrimdışı destek ekleme.' },
+          { id: 'B', label: 'Web App Manifest (192x192 & 512x512 ikon, standalone) + Service Worker ekle ve uygun önbellek stratejisi seç', desc: 'Güvenli önbellek ve ana ekrana kurulabilir deneyim.' },
+          { id: 'C', label: 'Tüm oturum ve ödeme verilerini kontrolsüzce Cache First ile sakla', desc: 'Hassas verileri kalıcı olarak önbellekte tut.' }
+        ],
+        correct: 'B',
+        riskExplanation: 'Manifest/Service Worker olmadan kullanıcı internet kesildiğinde "Bağlantı Yok" hatası alır; ödeme verilerini kontrolsüz önbelleğe almak ise veri güvenliğini tehlikeye atar.'
+      },
+      {
+        id: 7,
+        short: 'Hız & YZ',
+        title: 'Aşama 7: Lighthouse & Sorumlu Yapay Zekâ',
+        scenario: 'Canlıya çıkmadan önce hız testini ve yapay zekâ destekli kod/içerik üretim sürecini nasıl yönetmelisin?',
+        hint: 'Mobil performansı optimize etmek (90+ hedefi), gizli verileri paylaşmamak ve çıktıları insan olarak doğrulamak şarttır.',
+        options: [
+          { id: 'A', label: 'Yapay zekânın ürettiği kod ve metinleri kontrol etmeden ve gizli müşteri verilerini prompta yapıştırarak doğrudan canlıya al', desc: 'Doğrulama yapmadan hızlıca yayınla.' },
+          { id: 'B', label: 'Görselleri sıkıştırıp gereksiz JS temizle (Lighthouse 90+ hedefle), yapay zekâyı yalnızca destekleyici araç olarak kullanıp çıktılarını doğrula ve gizli veri paylaşma', desc: 'Hızlı, güvenli ve doğrulanmış çıktı.' },
+          { id: 'C', label: 'Performans testini sadece hızlı masaüstünde yap, mobil skorları yoksay', desc: 'Mobil kullanıcı deneyimini göz ardı et.' }
+        ],
+        correct: 'B',
+        riskExplanation: 'Mobil performansı optimize etmeden ve yapay zekâ çıktılarını doğrulamadan canlıya almak hem yavaşlığa (düşük Lighthouse skoru) hem de gizli veri sızıntısına yol açar.'
+      }
+    ];
+
+    const state = {
+      view: 'briefing',      // 'briefing' | 'stage' | 'result'
+      currentIndex: 0,       // 0..6
+      answers: {},           // { 1: 'B', 2: 'B', ... }
+      showHint: false,
+      phoneOffline: false,
+      orderResult: null,     // null | 'loading' | 'ok' | 'error'
+      installedPwa: false
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+
+    function startMission() {
+      state.view = 'stage';
+      state.currentIndex = 0;
+      state.showHint = false;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function restartMission() {
+      state.view = 'briefing';
+      state.currentIndex = 0;
+      state.answers = {};
+      state.showHint = false;
+      state.phoneOffline = false;
+      state.orderResult = null;
+      state.installedPwa = false;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectOption(stageId, optId) {
+      state.answers[stageId] = optId;
+      render();
+    }
+
+    function goToStage(index) {
+      state.view = 'stage';
+      state.currentIndex = index;
+      state.showHint = false;
+      state.orderResult = null;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goNext() {
+      const stage = STAGES[state.currentIndex];
+      if (!state.answers[stage.id]) {
+        showToast('Lütfen devam etmeden önce bir karar seçin!');
+        return;
+      }
+      if (state.currentIndex < STAGES.length - 1) {
+        state.currentIndex++;
+        state.showHint = false;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        state.view = 'result';
+        state.orderResult = null;
+        state.phoneOffline = false;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function goPrev() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        state.showHint = false;
+        render();
+      }
+    }
+
+    function isCorrect(stageId) {
+      const st = STAGES.find(s => s.id === stageId);
+      return state.answers[stageId] === st.correct;
+    }
+
+    function runOrderQuery() {
+      const lhOk = isCorrect(7);
+      const delay = lhOk ? 250 : 1100;
+      state.orderResult = 'loading';
+      render();
+
+      setTimeout(() => {
+        if (state.phoneOffline && !isCorrect(6)) {
+          state.orderResult = 'error_offline';
+        } else if (!isCorrect(1)) {
+          state.orderResult = 'error_env';
+        } else if (!isCorrect(2)) {
+          state.orderResult = 'error_db';
+        } else if (!isCorrect(4)) {
+          state.orderResult = 'error_http';
+        } else {
+          state.orderResult = 'ok';
+        }
+        render();
+      }, delay);
+    }
+
+    function togglePhoneNetwork(offline) {
+      state.phoneOffline = offline;
+      state.orderResult = null;
+      render();
+    }
+
+    function installPwaDemo() {
+      state.installedPwa = true;
+      showToast('Sipariş Takip ana ekrana eklendi! 📲');
+      render();
+    }
+
+    function renderBriefing() {
+      document.getElementById('topStatus').textContent = '🎯 Görev Brifingi';
+      return `
+        <section class="panel">
+          <div class="briefing-wrap">
+            <div class="mission-badge">🚀 Yeni Görev Atandı</div>
+            <h2>Görev: Sipariş Takip Uygulamasını Canlıya Al</h2>
+            <p class="briefing-desc">
+              Bir e-ticaret firmasının <strong>"Sipariş Takip"</strong> mobil/web uygulamasını geliştirme aşamasından alıp gerçek müşterilerin kullanımına hazır, güvenli, hızlı ve çevrimdışı çalışabilen bir ürüne dönüştürmen gerekiyor.
+              <br /><br />
+              7 aşamanın her birinde karşına çıkan teknik kararları sen vereceksin. Verdiğin kararlar sonucunda uygulama bir <strong>mobil ekranda</strong> çalıştırılacak ve canlıya alınmaya uygun olup olmadığı değerlendirilecek.
+            </p>
+
+            <div class="briefing-grid">
+              <div class="briefing-mini">
+                <span class="icon">🛠️</span>
+                <strong>7 Teknik Karar</strong>
+                <span>Ortam ayrımı, Docker, CI/CD, Bulut/HTTPS, Loglama, PWA ve Performans/YZ kararları.</span>
+              </div>
+              <div class="briefing-mini">
+                <span class="icon">📱</span>
+                <strong>Canlı Mobil Test</strong>
+                <span>Kararların sonucunda uygulama akıllı telefon ekranında çalışır ve test edilir.</span>
+              </div>
+              <div class="briefing-mini">
+                <span class="icon">🛡️</span>
+                <strong>Risk Analizi</strong>
+                <span>Eksik veya riskli seçimler tek tek raporlanır; geri dönüp düzeltebilirsin.</span>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" style="font-size:1.05rem; padding:15px 34px; margin-top:6px;" onclick="startMission()">
+              Göreve Başla →
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderStage() {
+      const stage = STAGES[state.currentIndex];
+      const selected = state.answers[stage.id];
+      const pct = Math.round(((state.currentIndex + 1) / STAGES.length) * 100);
+      document.getElementById('topStatus').textContent = `Aşama ${state.currentIndex + 1} / 7`;
+
+      return `
+        <section class="panel">
+          <div class="progress-wrap">
+            <div class="progress-head">
+              <span>Görev İlerlemesi</span>
+              <strong>${state.currentIndex + 1} / ${STAGES.length}</strong>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:${pct}%;"></div>
+            </div>
+            <div class="step-dots">
+              ${STAGES.map((s, idx) => `
+                <button class="step-dot ${idx === state.currentIndex ? 'active' : ''} ${state.answers[s.id] ? 'answered' : ''}" onclick="goToStage(${idx})">
+                  ${idx + 1}. ${s.short}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="stage-kicker">Teknik Karar Noktası</div>
+          <h2 class="stage-title">${stage.title}</h2>
+
+          <div class="scenario-box">
+            <strong>Senaryo:</strong> ${stage.scenario}
+          </div>
+
+          <div class="options-list">
+            ${stage.options.map(opt => `
+              <button class="option-card ${selected === opt.id ? 'selected' : ''}" onclick="selectOption(${stage.id}, '${opt.id}')">
+                <span class="option-letter">${opt.id}</span>
+                <div class="option-text">
+                  <strong>${opt.label}</strong>
+                  <span>${opt.desc}</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="hint-wrap">
+            <button class="btn btn-soft" style="padding:8px 14px; font-size:0.84rem;" onclick="state.showHint=!state.showHint; render();">
+              💡 ${state.showHint ? 'İpucunu Gizle' : 'Kısa İpucu Göster'}
+            </button>
+            ${state.showHint ? `<div class="hint-box"><strong>İpucu:</strong> ${stage.hint}</div>` : ''}
+          </div>
+
+          <div class="stage-footer">
+            <button class="btn btn-soft" ${state.currentIndex === 0 ? 'disabled' : ''} onclick="goPrev()">
+              ← Önceki Adım
+            </button>
+            <button class="btn ${state.currentIndex === STAGES.length - 1 ? 'btn-teal' : 'btn-primary'}" onclick="goNext()">
+              ${state.currentIndex === STAGES.length - 1 ? 'Uygulamayı Canlıya Al ve Test Et 🚀' : 'Sonraki Adım →'}
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderResult() {
+      const mistakes = STAGES.filter(s => !isCorrect(s.id));
+      const allGood = mistakes.length === 0;
+      const envOk = isCorrect(1);
+      const dockerOk = isCorrect(2);
+      const ciOk = isCorrect(3);
+      const httpsOk = isCorrect(4);
+      const logOk = isCorrect(5);
+      const pwaOk = isCorrect(6);
+      const lhOk = isCorrect(7);
+
+      const lhScore = lhOk ? '94/100' : '41/100';
+      document.getElementById('topStatus').textContent = allGood ? '✅ Görev Başarılı' : `⚠️ ${mistakes.length} Riskli Karar`;
+
+      // Uyarı rozetleri
+      const warnings = [];
+      if (!envOk) warnings.push('ENV/API Anahtarı Riski');
+      if (!dockerOk) warnings.push('Veri Kaybı Riski (Docker)');
+      if (!ciOk) warnings.push('Testsiz Dağıtım Riski (CI/CD)');
+      if (!logOk) warnings.push('Log/İzleme Eksikliği');
+
+      // Sipariş sorgulama çıktısı
+      let orderBoxHtml = `
+        <p style="color:var(--text-muted); font-size:0.8rem;">
+          Aşağıdaki butona basarak canlıya aldığın <strong>Sipariş Takip</strong> uygulamasını test et.
+        </p>
+      `;
+      if (state.orderResult === 'loading') {
+        orderBoxHtml = `<div class="phone-order-card loading">⏳ Sipariş bilgileri getiriliyor... ${!lhOk ? '(Yavaş yükleniyor - düşük Lighthouse skoru)' : ''}</div>`;
+      } else if (state.phoneOffline && !pwaOk) {
+        orderBoxHtml = `
+          <div class="phone-order-card" style="border-color:var(--red); text-align:center;">
+            <div style="font-size:28px; margin-bottom:4px;">📵</div>
+            <strong style="color:#fca5a5;">İnternet Bağlantısı Yok</strong>
+            <p style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;">Service Worker ve güvenli önbellek kurulmadığı için uygulama çevrimdışı açılamadı.</p>
+          </div>
+        `;
+      } else if (state.orderResult === 'error_env') {
+        orderBoxHtml = `
+          <div class="phone-order-card" style="border-color:var(--red);">
+            <strong style="color:#fca5a5;">🚨 Güvenlik Hatası (ENV)</strong>
+            <p style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;">API anahtarları kaynak koda gömüldüğü veya test veritabanı bağlandığı için canlı sorgu engellendi.</p>
+          </div>
+        `;
+      } else if (state.orderResult === 'error_db') {
+        orderBoxHtml = `
+          <div class="phone-order-card" style="border-color:var(--red);">
+            <strong style="color:#fca5a5;">🗄️ Veritabanı Bağlantısı Koptu</strong>
+            <p style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;">Docker Named Volume ve izole ağ kurulmadığı için sipariş kayıtlarına ulaşılamadı.</p>
+          </div>
+        `;
+      } else if (state.orderResult === 'error_http') {
+        orderBoxHtml = `
+          <div class="phone-order-card" style="border-color:var(--red);">
+            <strong style="color:#fca5a5;">🔓 Güvensiz Bağlantı (HTTP)</strong>
+            <p style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;">Tarayıcı, HTTPS sertifikası olmadığı için müşteri sipariş bilgilerini göstermeyi riskli buldu.</p>
+          </div>
+        `;
+      } else if (state.orderResult === 'ok' || (state.phoneOffline && pwaOk)) {
+        const offlineNote = state.phoneOffline ? '<div style="font-size:0.72rem; color:var(--teal); font-weight:700; margin-bottom:4px;">⚡ Çevrimdışı Önbellekten Yüklendi (PWA)</div>' : '';
+        orderBoxHtml = `
+          <div class="phone-order-card" style="border-color:var(--green);">
+            ${offlineNote}
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="color:#fff;">#SP-2026-4812</strong>
+              <span style="background:rgba(34,197,94,0.2); color:#86efac; padding:2px 8px; border-radius:999px; font-size:0.7rem; font-weight:700;">Kargoda</span>
+            </div>
+            <p style="color:var(--text-muted); font-size:0.78rem;">Ürün: Kablosuz Kulaklık<br/>Tahmini Teslimat: Yarın 14:00</p>
+          </div>
+        `;
+      }
+
+      return `
+        <section class="panel">
+          <div class="result-grid">
+            <!-- SOL: DURUM & RİSK ANALİZİ -->
+            <div>
+              ${allGood ? `
+                <div class="status-card success">
+                  <h2>✅ TEBRİKLER! GÖREV BAŞARILI</h2>
+                  <p>Tüm aşamaları doğru tamamladınız. Sipariş Takip uygulaması güvenli, hızlı ve kesintisiz çalışmaya hazır!</p>
+                </div>
+              ` : `
+                <div class="status-card risky">
+                  <h2>⚠️ BAŞARISIZ / CANLIYA ALINMASI RİSKLİDİR</h2>
+                  <p><strong>${mistakes.length} aşamada</strong> kritik hata tespit edildi. Uygulamayı bu şekilde yayınlamak güvenlik, veri kaybı veya performans sorunlarına yol açar.</p>
+                </div>
+              `}
+
+              <div class="risk-list">
+                ${STAGES.map((st, idx) => {
+                  const ok = isCorrect(st.id);
+                  if (ok) {
+                    return `<div class="ok-item">✓ <strong>${st.title}:</strong> Doğru karar verildi.</div>`;
+                  }
+                  return `
+                    <div class="risk-item">
+                      <div>
+                        <strong>✗ ${st.title} (Seçimin: ${state.answers[st.id]})</strong>
+                        <p>${st.riskExplanation}</p>
+                      </div>
+                      <button class="btn btn-danger-outline" onclick="goToStage(${idx})">Bu Adımı Düzelt</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <button class="btn btn-soft" onclick="restartMission()">
+                🔄 Görevi Baştan Başlat
+              </button>
+            </div>
+
+            <!-- SAĞ: CANLI MOBİL ÖNİZLEME -->
+            <div class="phone-column">
+              <div class="phone-controls" aria-label="Ağ modu seçimi">
+                <button class="net-btn ${!state.phoneOffline ? 'active' : ''}" onclick="togglePhoneNetwork(false)">📶 Online</button>
+                <button class="net-btn offline ${state.phoneOffline ? 'active' : ''}" onclick="togglePhoneNetwork(true)">✈️ Offline</button>
+              </div>
+
+              <div class="phone-frame">
+                <div class="phone-notch"></div>
+                <div class="phone-screen">
+                  <div class="phone-urlbar ${httpsOk ? 'secure' : 'insecure'}">
+                    <span>${httpsOk ? '🔒 https://siparistakip.com' : '⚠️ http://Güvenli Değil'}</span>
+                    <span class="lh-pill ${lhOk ? 'good' : 'bad'}">${lhScore}</span>
+                  </div>
+
+                  <div class="phone-body">
+                    <div class="phone-app-head">
+                      <strong>📦 Sipariş Takip</strong>
+                      <span style="font-size:0.75rem; color:${state.phoneOffline ? 'var(--amber)' : 'var(--teal)'}; font-weight:700;">
+                        ${state.phoneOffline ? 'Çevrimdışı' : 'Çevrimiçi'}
+                      </span>
+                    </div>
+
+                    ${warnings.length > 0 ? `
+                      <div class="phone-warn-banner">
+                        ⚠️ Sistem Uyarısı: ${warnings.join(' • ')}
+                      </div>
+                    ` : ''}
+
+                    ${orderBoxHtml}
+
+                    <button class="btn btn-primary" style="width:100%; padding:10px; font-size:0.85rem; margin-top:auto;" onclick="runOrderQuery()">
+                      Uygulamayı Çalıştır / Sipariş Sorgula
+                    </button>
+
+                    ${pwaOk ? `
+                      <button class="phone-pwa-btn" onclick="installPwaDemo()">
+                        ${state.installedPwa ? '✓ Ana Ekrana Eklendi' : '📲 Ana Ekrana Ekle (PWA)'}
+                      </button>
+                    ` : ''}
+                  </div>
+
+                  <div class="phone-footer">
+                    ${allGood ? 'Canlı Yayına Hazır • 7/7 Doğru' : `Riskli Sürüm • ${7 - mistakes.length}/7 Doğru`}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('appRoot');
+      if (state.view === 'briefing') root.innerHTML = renderBriefing();
+      else if (state.view === 'stage') root.innerHTML = renderStage();
+      else root.innerHTML = renderResult();
+    }
+
+    render();
+  </script>
+</body>
+</html>
